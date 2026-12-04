@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- Make quiet-input refusal testing independent of native CPU roundoff by testing
+  a deliberately altered real ONNX graph against untouched native gold; the
+  published browser's quiet/silence limits and numeric gates remain unchanged.
 - Verify the published HF defaults through a fresh copied browser entry: seven
   music cases, exact native chord intervals, model corruption refusal before
   ORT creation and retry; retain sanitized fetch/timing receipts.

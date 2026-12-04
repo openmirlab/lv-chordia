@@ -49,9 +49,10 @@ def test_full_set_promotion_rolls_back_on_failure(tmp_path, monkeypatch):
 
 @pytest.mark.onnx
 @pytest.mark.parametrize("diagnostic_case", ["silence", "quiet"])
-def test_native_limits_refuse_without_replacing_existing_output(tmp_path, diagnostic_case):
-    pytest.importorskip("onnx")
+def test_native_limits_refuse_without_replacing_existing_output(tmp_path, diagnostic_case, monkeypatch):
+    onnx = pytest.importorskip("onnx")
     pytest.importorskip("onnxruntime")
+    torch = pytest.importorskip("torch")
     cache = Path.home() / ".cache/librosa"
     if not all((cache / source[1]).is_file() for source in SOURCES):
         pytest.skip("Original licensed verification cache is required; see the exporter guide")
@@ -59,6 +60,28 @@ def test_native_limits_refuse_without_replacing_existing_output(tmp_path, diagno
     output.mkdir()
     sentinel = output / "previous.onnx"
     sentinel.write_bytes(b"existing verified output")
+    if diagnostic_case == "quiet":
+        # Quiet PCM is a browser-known limit, not a universal CPU failure: the
+        # unmodified graph can pass on a different native BLAS/CPU. Exercise the
+        # same strict refusal gate deterministically using a real altered graph,
+        # never changed reference probabilities or a mocked comparison result.
+        original_export = torch.onnx.export
+        def altered_export(*args, **kwargs):
+            original_export(*args, **kwargs)
+            path = args[2]
+            model = onnx.load(path)
+            output_name = model.graph.output[0].name
+            intermediate = output_name + "_before_test_offset"
+            for node in model.graph.node:
+                for index, name in enumerate(node.output):
+                    if name == output_name:
+                        node.output[index] = intermediate
+            offset = output_name + "_test_offset"
+            model.graph.initializer.append(onnx.numpy_helper.from_array(np.array(0.01, dtype=np.float32), offset))
+            model.graph.node.append(onnx.helper.make_node("Add", [intermediate, offset], [output_name]))
+            onnx.checker.check_model(model)
+            onnx.save(model, path)
+        monkeypatch.setattr(torch.onnx, "export", altered_export)
     with pytest.raises(ValueError, match="reference gate failed"):
         exporter.build(output, cache, diagnostic_case=diagnostic_case)
     assert sentinel.read_bytes() == b"existing verified output"

@@ -270,3 +270,10 @@ query strings out of saved logs. Integrity rejection uses real downloaded model
 bytes: validate the original SHA, flip one byte, require failure before ORT
 creation, then restore normal fetching and prove retry. Published seven-case
 music parity does not remove the documented quiet/silence/tuning exclusions.
+
+Quiet-input numerical failure is not universal across native CPU/BLAS backends:
+one CI CPU passes while the qualified browser still fails. The quiet refusal
+regression deliberately adds 0.01 to a real exported ONNX probability head and
+runs it against untouched native gold, requiring rejection and destination
+preservation. Never assume every CPU must reproduce a browser-known limitation,
+or weaken the ordinary-music gate to make a test green.
