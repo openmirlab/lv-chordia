@@ -1,8 +1,14 @@
 # Third-party notices
 
+## Original model and implementation: Music X Lab, MIT
+
+Keep the repository-root `LICENSE` (the complete original MIT grant and copyright
+notice) alongside the copied JS runtime. The source-copy instructions and consumer
+preparation helper preserve it with this notice file.
+
 ## Native hybrid CQT orchestration: librosa 0.11.0, ISC
 
-`hybrid-cqt.js` reproduces algorithmic orchestration from librosa. The universal
+`cqt.js` reproduces algorithmic orchestration from librosa. The universal
 DSP plans are generated with exact native helpers, not extracted learned weights.
 Primary source: https://librosa.org/doc/0.11.0/_modules/librosa/core/constantq.html
 Primary license: https://github.com/librosa/librosa/blob/0.11.0/LICENSE.md

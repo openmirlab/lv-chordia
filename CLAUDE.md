@@ -263,3 +263,10 @@ files and ORT resources are independently copied by the helper, not linked to an
 editable maintainer checkout. Raw media, model/feature arrays and generated Soxr
 binaries stay outside source Git; keep the corresponding license notices/source
 obligations for any later external binary redistribution.
+
+The hosted browser receipt additionally records sanitized requested/final origins
+and paths, response status/type and per-case time. Keep redirected signed CDN
+query strings out of saved logs. Integrity rejection uses real downloaded model
+bytes: validate the original SHA, flip one byte, require failure before ORT
+creation, then restore normal fetching and prove retry. Published seven-case
+music parity does not remove the documented quiet/silence/tuning exclusions.

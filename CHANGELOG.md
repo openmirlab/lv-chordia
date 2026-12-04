@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- Verify the published HF defaults through a fresh copied browser entry: seven
+  music cases, exact native chord intervals, model corruption refusal before
+  ORT creation and retry; retain sanitized fetch/timing receipts.
 - Add a separately installed browser JavaScript entry with canonical 22.05 kHz
   PCM preprocessing, verified full-ensemble ONNX, submission chord decoding,
   TypeScript declarations and integrity-checked lazy model/DSP loading.

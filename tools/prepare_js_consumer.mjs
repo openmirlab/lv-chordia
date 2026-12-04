@@ -14,9 +14,9 @@ if(out===repo||repo.startsWith(out+'/')||out===artifacts||out===gold||out===ort|
 const sha=data=>createHash('sha256').update(data).digest('hex');
 async function detach(path){try{if((await lstat(path)).isSymbolicLink())await unlink(path);}catch(error){if(error.code!=='ENOENT')throw error;}}
 await mkdir(join(out,'vendor/lv-chordia'),{recursive:true});
-const runtime=['index.js','index.d.ts','artifacts.js','assets.js','tuning.js','cqt.js','spectral.js','decoder.js','soxr.js','package.json','THIRD_PARTY_NOTICES.md'];
+const runtime=['index.js','index.d.ts','artifacts.js','assets.js','tuning.js','cqt.js','spectral.js','decoder.js','soxr.js','package.json','THIRD_PARTY_NOTICES.md','LICENSE'];
 const fingerprints=[];
-for(const name of runtime){const data=await readFile(join(repo,'js',name));await writeFile(join(out,'vendor/lv-chordia',name),data);fingerprints.push({file:name,sha256:sha(data)});}
+for(const name of runtime){const data=await readFile(name==='LICENSE'?join(repo,'LICENSE'):join(repo,'js',name));await writeFile(join(out,'vendor/lv-chordia',name),data);fingerprints.push({file:name,sha256:sha(data)});}
 for(const [source,name]of[[artifacts,'artifacts'],[gold,'gold'],[ort,'ort']]){await detach(join(out,name));await cp(source,join(out,name),{recursive:true,dereference:true});}
 execFileSync(process.execPath,[join(repo,'js/tools/prepare-assets.mjs'),'--package',soxr,'--output',join(out,'vendor/lv-chordia/assets')],{stdio:'inherit'});
 for(const name of ['index.html','verify.js','serve.py'])await copyFile(join(repo,'tools/browser',name),join(out,name));

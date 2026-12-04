@@ -20,6 +20,7 @@ cd lv-chordia
 npm install --prefix /path/to/app onnxruntime-web@1.23.2 wasm-audio-resampler@2.0.0
 mkdir -p /path/to/app/public/vendor/lv-chordia
 cp js/*.js js/*.d.ts js/package.json js/THIRD_PARTY_NOTICES.md /path/to/app/public/vendor/lv-chordia/
+cp LICENSE /path/to/app/public/vendor/lv-chordia/
 node js/tools/prepare-assets.mjs \
   --package /path/to/app/node_modules/wasm-audio-resampler \
   --output /path/to/app/public/vendor/lv-chordia/assets
@@ -156,6 +157,25 @@ instead of the local staged artifact descriptors. Native arrays are comparison
 inputs only. The server writes `entry-verification.json` in the disposable
 consumer directory; do not repeatedly reload a running long case after a CDP
 command timeout.
+
+## Published browser verification
+
+The fresh source-copy Chromium/ORT-Web 1.23.2 CPU-WASM run uses the default
+[OpenMIRLab HF artifacts](https://huggingface.co/openmirlab/lv-chordia-onnx)
+and independently loaded unpatched native references: all seven approved music
+cases pass, all six head argmax decisions agree, and all 190 raw/public chord
+intervals match exactly. Maximum probability difference is 1.91e-6 (gate 1e-4).
+The suite also passes reuse, dispose/reload, pre-abort, corrupt-model refusal
+before ORT creation and successful retry. Corruption modifies one byte only after
+verifying the actual HF model download against its pinned SHA-256.
+
+The repeated-source 300-second case took 32.30 seconds in that single desktop
+Chromium/WASM run; this is an observed workload time, not a platform performance
+guarantee. Browser receipts retain requested/final origin and path, response
+status/type and per-case timing; redirected CDN query strings are omitted.
+Silence/very quiet numerical parity and synthetic impulse tuning remain the
+separate known limits above. This delivery hosts model files, not an HTTP
+inference service.
 
 ## Licenses
 

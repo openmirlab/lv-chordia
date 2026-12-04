@@ -303,7 +303,8 @@ The ordinary Python API/checkpoints and their bundled-weight exception remain
 unchanged. JavaScript uses verified browser ONNX artifacts and an independent
 Soxr WASM runtime dependency. Sessions are reused; disposal permits later reload.
 Cancellation is cooperative at documented boundaries, not mid-CQT/ORT interruption.
-Selected ordinary-music parity is established; pure silence/extreme low volume
+The published-default Chromium check passes all seven approved music cases with
+exact chord intervals; see the JS guide for the numeric gate. Pure silence/extreme low volume
 and a synthetic impulse tuning edge retain known numerical limitations. Browser
 streaming, mobile, Worker and WebGPU support are not claimed. Model MIT, librosa
 ISC and external Soxr LGPL licenses remain distinct. See the JS guide for exact

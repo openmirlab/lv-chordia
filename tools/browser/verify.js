@@ -34,8 +34,19 @@ try{
  if(!artifacts)throw Error('Published HF metadata is not configured yet');
  if(!hosted)artifacts=Object.fromEntries(Object.entries(artifacts).map(([key,value])=>[key,{...value,url:new URL(value.url,location.href).href}]));
  const counts={sessions:0,releases:0,fetch:0};
+ const network=[];
+ const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ async function assetFetch(url,init){
+  counts.fetch++;
+  const response=await fetch(url,init),requested=new URL(url,location.href),final=new URL(response.url||url,location.href);
+  // Keep paths and response classes only; redirected CDN query strings may carry signed credentials.
+  network.push({origin:requested.origin,path:requested.pathname,status:response.status,type:response.type,
+   finalOrigin:final.origin,finalPath:final.pathname});
+  return response;
+ }
+ window.result.network=network;
  const runtime={Tensor:ort.Tensor,InferenceSession:{async create(...args){counts.sessions++;const session=await ort.InferenceSession.create(...args);return {inputNames:session.inputNames,outputNames:session.outputNames,run:session.run.bind(session),release:async()=>{counts.releases++;await session.release();}};}}};
- const options={ort:runtime,artifacts,fetch:async(...args)=>{counts.fetch++;return fetch(...args);}};
+ const options={ort:runtime,artifacts,fetch:assetFetch};
  const analyzer=createLVChordia(options);
  const cases=params.has('known')?reference.cases.filter(x=>x.expectedPass===false):reference.cases;
  if(!cases.length)throw Error('No selected verification cases');
@@ -43,9 +54,9 @@ try{
   status.textContent=item.name;
   const pcm=await floats('./gold/'+item.name+'.pcm.f32');
   const expected=await Promise.all(HEADS.map(head=>floats('./gold/'+item.name+'.'+head+'.f32')));
-  const result=await analyzer.analyze(pcm);
+  const started=performance.now(),result=await analyzer.analyze(pcm),analysisMs=performance.now()-started;
   const parity=compare(result,expected,item);
-  window.result.fixtures.push({name:item.name,...parity,expectedPass:item.expectedPass??true,expectedStateObserved:parity.pass===(item.expectedPass??true)});await save();
+  window.result.fixtures.push({name:item.name,samples:pcm.length,durationSeconds:pcm.length/22050,analysisMs,...parity,expectedPass:item.expectedPass??true,expectedStateObserved:parity.pass===(item.expectedPass??true)});await save();
  }
  const first=reference.cases[0],pcm=await floats('./gold/'+first.name+'.pcm.f32');
  const before=counts.sessions;const repeated=await analyzer.analyze(pcm);if(counts.sessions!==before)throw Error('Session not reused');
@@ -54,7 +65,16 @@ try{
  let preAbort=false;try{await idle.analyze(pcm,{signal:controller.signal});}catch(error){preAbort=error.name==='AbortError';}
  if(!preAbort||counts.fetch!==fetchBefore)throw Error('Pre-abort reached asset work');
  let corrupt=true,integrity=false;
- const broken=createLVChordia({...options,fetch:async(url,init)=>{if(corrupt&&url===artifacts.model.url)return {ok:true,arrayBuffer:async()=>new Uint8Array([0]).buffer};return fetch(url,init);}});
+ const broken=createLVChordia({...options,fetch:async(url,init)=>{const response=await assetFetch(url,init);
+  if(corrupt&&url===artifacts.model.url){
+   if(!response.ok)throw Error('Cannot test corruption without the real model download');
+   const bytes=new Uint8Array(await response.arrayBuffer()),originalSha256=await digest(bytes);
+   if(originalSha256!==artifacts.model.sha256)throw Error('Original model download is not the pinned graph');
+   bytes[Math.floor(bytes.length/2)]^=1;
+   window.result.corruption={downloadedRealModel:true,originalSha256,alteredSha256:await digest(bytes),bytes:bytes.length};
+   return new Response(bytes,{status:200,headers:{'Content-Type':'application/octet-stream'}});
+  }
+  return response;}});
  const sessionsBefore=counts.sessions;
  try{await broken.analyze(pcm);}catch(error){integrity=/SHA256 mismatch/.test(String(error));}
  if(!integrity||counts.sessions!==sessionsBefore)throw Error('Corrupt bytes reached ORT');
