@@ -15,6 +15,33 @@ on:
   workflow_dispatch:
 
 jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test js/tests/*.test.js
+      - run: npm install --prefix js --no-save --ignore-scripts onnxruntime-web@1.23.2
+      - run: npx --yes --package typescript tsc --noEmit --strict --module nodenext --moduleResolution nodenext --lib es2022,dom js/tests/types.ts
+
+  onnx-export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - run: uv python install 3.10
+      - run: uv sync --extra dev --extra onnx --python 3.10
+      - name: Prepare checksum-verified licensed music sources
+        run: uv run --python 3.10 python -c "import librosa; librosa.ex('brahms', hq=True); librosa.ex('fishin')"
+      - name: Verify complete independent export and actual known-limit refusals
+        run: |
+          uv run --python 3.10 python tools/export_onnx.py "$RUNNER_TEMP/lv-onnx"
+          uv run --python 3.10 pytest tests/test_export_onnx.py -v
+
   test:
     runs-on: ubuntu-latest
     strategy:

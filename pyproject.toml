@@ -62,6 +62,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+onnx = [
+    "onnx>=1.16",
+    "onnxruntime>=1.23.2",
+]
 dev = [
     "pytest>=6.0",
     "black>=22.0",
@@ -105,3 +109,4 @@ include = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["onnx: optional real-model ONNX export/refusal verification"]

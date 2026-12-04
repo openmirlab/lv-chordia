@@ -73,6 +73,7 @@ If you use lv-chordia in your research, please cite the original ISMIR 2019 pape
 - **URL Support**: Automatically download and process audio from URLs (HTTP, HTTPS, FTP)
 - **Easy-to-Use API**: Both Python API and command-line interface
 - **JSON Output**: Structured, time-aligned data format for easy integration
+- **Browser JavaScript entry**: canonical 22.05 kHz PCM through automatic tuning, CQT, verified ONNX and native-style HMM; see [JavaScript setup](js/README.md).
 - **Modern PyTorch**: Compatible with PyTorch 2.x
 - **GPU acceleration**: Automatic CUDA support when available
 
@@ -96,7 +97,7 @@ tooling.
 
 ### Model weights: bundled by design (documented size-based exception)
 
-Unlike most other openmirlab inference packages, lv-chordia does **not**
+The Python installation, unlike most other OpenMIRLab inference packages, does **not**
 download its weights at runtime. The pre-trained ensemble (`weights/*.sdict`,
 5 files, ~28MB total -- 5.5MB each) is committed directly to this git
 repository and shipped inside the built wheel/sdist via `pyproject.toml`'s
@@ -276,6 +277,38 @@ for audio_file in audio_files:
 ```
 
 ---
+
+## JavaScript browser entry
+
+The separate [JavaScript entry](js/README.md) accepts finite mono `Float32Array`
+PCM at exactly 22,050 Hz and returns Python-compatible chord intervals plus native
+per-frame probabilities. It owns automatic tuning, full hybrid CQT and the default
+301-state submission HMM; file decoding/downmixing/input resampling stay with the
+host. There is no LV-Chordia npm publication: clone/copy the `js/` runtime, install
+matching ONNX Runtime assets and prepare the separately installed Soxr dependency
+as documented. Model/DSP downloads use pinned HF metadata and SHA-256 checks.
+
+```js
+import * as ort from '/ort/ort.min.mjs';
+import { createLVChordia } from '/vendor/lv-chordia/index.js';
+ort.env.wasm.numThreads = 1;
+ort.env.wasm.wasmPaths = '/ort/';
+const analyzer = createLVChordia({ ort });
+const result = await analyzer.analyze(pcm22050); // Host-prepared canonical PCM.
+console.log(result.chords);
+await analyzer.dispose();
+```
+
+The ordinary Python API/checkpoints and their bundled-weight exception remain
+unchanged. JavaScript uses verified browser ONNX artifacts and an independent
+Soxr WASM runtime dependency. Sessions are reused; disposal permits later reload.
+Cancellation is cooperative at documented boundaries, not mid-CQT/ORT interruption.
+The published-default Chromium check passes all seven approved music cases with
+exact chord intervals; see the JS guide for the numeric gate. Pure silence/extreme low volume
+and a synthetic impulse tuning edge retain known numerical limitations. Browser
+streaming, mobile, Worker and WebGPU support are not claimed. Model MIT, librosa
+ISC and external Soxr LGPL licenses remain distinct. See the JS guide for exact
+result timing, validation, installation and licensing details.
 
 ## Output Format
 

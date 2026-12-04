@@ -1,0 +1,11 @@
+import * as ort from 'onnxruntime-web';
+import {createLVChordia,type Result,type Artifacts} from '../index.js';
+declare const artifacts:Artifacts;
+const analyzer=createLVChordia({ort,artifacts,onProgress:event=>console.log(event.stage,event.fraction)});
+const controller=new AbortController();
+const result:Result=await analyzer.analyze(new Float32Array(22050),{signal:controller.signal});
+const label:string=result.chords[0].chord;
+const probs:Float32Array=result.probabilities.triad;
+const clock:number=result.frameDurationSeconds;
+console.log(label,probs,clock,result.rawChords);
+await analyzer.dispose();
