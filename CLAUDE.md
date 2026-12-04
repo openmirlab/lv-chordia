@@ -210,3 +210,56 @@ version field to `pyproject.toml`.
 ## Distribution policy (2026-10-05)
 
 Install the current source from `https://github.com/openmirlab/lv-chordia`. GitHub release workflows verify and build distributions but do not upload to PyPI. Existing PyPI versions, where any exist, are historical snapshots. Update installation examples to use Git when changing this package.
+
+
+## Verified ONNX and JavaScript entry
+
+The additive `js/index.js` exports `createLVChordia({ort,...})`, accepting canonical
+finite mono Float32Array at 22050 Hz. It owns audio-dependent tuning, native-style
+hybrid CQT with universal 100-bin DSP tables, full five-model ONNX and submission
+HMM. It returns native raw/public intervals and six frame-major probability heads.
+No Python facade/default/checkpoint or bundled-weight exception changed. JS assets
+are separately pinned on HF; Soxr is a separately installed upstream runtime, not
+a new Python core dependency or a model weight relicense.
+
+`tools/export_onnx.py` loads independent unpatched native models/CQT/HMM and stages
+the complete graph/DSP/dictionary set. Export-copy InstanceNorm uses native-style
+rounding; the old <=1e-4 probability, six-head argmax and exact raw/public chord
+interval gates remain. Default approved music cases include the long workload
+and two licensed source recordings. Any additional audio adds a gate. Optional
+silence/quiet diagnostics must refuse, preserving a previous output. Do not change
+the reference, loosen the domain or silently enable a new dictionary to pass.
+
+`js/README.md` is the standalone source-copy install/import owner. There is no new
+npm/PyPI publication. It documents serving matching ORT assets, preparing Soxr from
+its author package, canonical PCM, lazy integrity checks, reuse/disposal/reload,
+retry, busy requests and the actual cooperative AbortSignal boundary. Frontend
+modules are DOM-free, but Worker/browser/provider/mobile claims require dedicated
+receipts. A flat-spectrum synthetic impulse tuning difference is retained and
+must not be hidden by a fixed native-tuning oracle. Silence/quiet model limits
+remain despite exact final chord lists on their known fixtures.
+
+Verification commands (from this checkout with optional tools):
+
+```sh
+uv run --extra onnx python tools/export_onnx.py /path/to/artifacts \
+  --fixture-cache /path/to/licensed-librosa-cache \
+  --verification-dir /path/to/native-reference-arrays
+uv run --extra onnx --extra dev python -m pytest tests/test_export_onnx.py -v
+node --test js/tests/*.test.js
+node tools/prepare_js_consumer.mjs --output /path/to/consumer \
+  --artifacts /path/to/artifacts --verification /path/to/native-reference-arrays \
+  --ort-dist /path/to/app/node_modules/onnxruntime-web/dist \
+  --soxr-package /path/to/app/node_modules/wasm-audio-resampler
+uv run --no-project --python 3.12 python tools/browser/serve.py \
+  --root /path/to/consumer --port 8814
+```
+
+Use the actual browser tool on localhost8814 and wait for `window.done` or inspect
+incremental `entry-verification.json`; expensive synchronous model work can exceed
+one CDP command timeout. The plain page uses staged local model descriptors;
+`?hosted=1` must also pass against pinned defaults before delivery. All runtime
+files and ORT resources are independently copied by the helper, not linked to an
+editable maintainer checkout. Raw media, model/feature arrays and generated Soxr
+binaries stay outside source Git; keep the corresponding license notices/source
+obligations for any later external binary redistribution.

@@ -4,3 +4,7 @@
 *.pyc
 /output
 /cache_data/
+/.venv/
+/js/assets/
+/js/node_modules/
+/artifacts/

@@ -10,6 +10,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- Add a separately installed browser JavaScript entry with canonical 22.05 kHz
+  PCM preprocessing, verified full-ensemble ONNX, submission chord decoding,
+  TypeScript declarations and integrity-checked lazy model/DSP loading.
+- Add optional staged ONNX export/reference verification and a source-copy
+  browser consumer check. Original Python APIs, bundled checkpoint bytes and
+  defaults remain unchanged; ONNX tools are outside core runtime dependencies.
+- Document cooperative cancellation, reuse/disposal/reload, native result timing,
+  ordinary-music validation and retained silence/quiet/synthetic-tuning limits.
+  The external Soxr runtime retains its separate LGPL license boundary.
+
 ### Fixed
 - Include the checkpoint manifest in source distributions so wheels built
   from them can import and load the bundled ensemble. The installed-wheel

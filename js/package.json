@@ -1,0 +1,1 @@
+{"name":"@openmirlab/lv-chordia","version":"0.1.0","private":true,"type":"module","exports":"./index.js","types":"./index.d.ts","scripts":{"test":"node --test tests/*.test.js"}}
